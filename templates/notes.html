@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}My Notes - Notes App{% endblock %}
+
+{% block content %}
+<div class="notes-container">
+    <div class="notes-header">
+        <h1><i class="fas fa-sticky-note"></i> My Notes</h1>
+        <button class="btn-primary" onclick="toggleNoteForm()">
+            <i class="fas fa-plus"></i> New Note
+        </button>
+    </div>
+
+    <!-- New Note Form -->
+    <div id="note-form" class="note-form" style="display: none;">
+        <h2>Create New Note</h2>
+        <form method="post" action="/notes">
+            <div class="form-group">
+                <label for="title">Title:</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="content">Content:</label>
+                <textarea id="content" name="content" rows="6" required></textarea>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="is_public" value="true">
+                    <span class="checkmark"></span>
+                    Make this note public
+                </label>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="toggleNoteForm()">Cancel</button>
+                <button type="submit" class="btn-primary">Create Note</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Notes Grid -->
+    <div class="notes-grid">
+        {% if notes %}
+        {% for note in notes %}
+        <div class="note-card">
+            <div class="note-header">
+                <h3>{{ note.title }}</h3>
+                <div class="note-actions">
+                    <a href="/notes/{{ note.id }}/edit" class="btn-edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form action="/notes/{{ note.id }}/delete" method="post" class="delete-form">
+                        <button type="submit" class="btn-delete" onclick="return confirm('Delete this note?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="note-content">
+                {{ note.content[:200] }}{% if note.content|length > 200 %}...{% endif %}
+            </div>
+            <div class="note-footer">
+                <span class="note-date">{{ note.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                {% if note.is_public %}
+                <span class="note-public"><i class="fas fa-globe"></i> Public</span>
+                {% else %}
+                <span class="note-private"><i class="fas fa-lock"></i> Private</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-sticky-note"></i>
+            <h3>No notes yet</h3>
+            <p>Create your first note to get started!</p>
+            <button class="btn-primary" onclick="toggleNoteForm()">
+                <i class="fas fa-plus"></i> Create Note
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
